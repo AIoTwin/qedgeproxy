@@ -1,0 +1,41 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-latency
+  namespace: simulator
+spec:
+  action: delay
+  mode: one
+  selector:
+    pods:
+      simulator:
+        - qedgeproxy-iot1
+  delay:
+    latency: "50ms"
+  target:
+    selector:
+      pods:
+        simulator:
+          - qedgeproxy-iot2
+    mode: one
+---
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-latency-b
+  namespace: simulator
+spec:
+  action: delay
+  mode: one
+  selector:
+    pods:
+      simulator:
+        - qedgeproxy-iot1
+  delay:
+    latency: "10ms"
+  target:
+    selector:
+      pods:
+        simulator:
+          - i1
+    mode: one

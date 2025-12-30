@@ -1,0 +1,93 @@
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: qedgeproxy-edge1
+  labels:
+    service: qedgeproxy
+    node: edge1
+spec: 
+  containers: 
+    - name: qedgeproxy 
+      image: cilicivan96/qedgeproxy:1.5  
+      ports: 
+        - name: proxy 
+          containerPort: 9090 
+      volumeMounts: 
+        - name: secret-volume 
+          mountPath: /etc/secret-volume 
+          readOnly: true 
+      env: 
+        - name: QEDGEPROXY_SIMULATION
+          value: "true"
+        - name: QEDGEPROXY_NODE_ID 
+          value:  "edge1"
+        - name: QEDGEPROXY_NAMESPACE 
+          value: "simulator"
+        - name: "QEDGEPROXY_PORT"
+          value: "9090"
+        - name: QEDGEPROXY_KUBECONFIG_PATH
+          value: "/etc/secret-volume/config"
+        - name: QEDGEPROXY_MQTT_BROKER_URL
+          value: "mqtt-broker:1883"
+        - name: QEDGEPROXY_TYPE
+          value: "q-learning"
+  volumes: 
+    - name: secret-volume 
+      secret: 
+        secretName: kbc-file
+
+---
+
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: qedgeproxy-iot2
+  labels:
+    service: qedgeproxy
+    node: iot2
+spec: 
+  containers: 
+    - name: qedgeproxy 
+      image: cilicivan96/qedgeproxy:1.5 
+      ports: 
+        - name: proxy 
+          containerPort: 9090 
+      volumeMounts: 
+        - name: secret-volume 
+          mountPath: /etc/secret-volume 
+          readOnly: true 
+      env: 
+        - name: QEDGEPROXY_SIMULATION
+          value: "true"
+        - name: QEDGEPROXY_NODE_ID 
+          value:  "iot2"
+        - name: QEDGEPROXY_NAMESPACE 
+          value: "simulator"
+        - name: "QEDGEPROXY_PORT"
+          value: "9090"
+        - name: QEDGEPROXY_MQTT_BROKER_URL
+          value: "mqtt-broker:1883"
+        - name: QEDGEPROXY_TYPE
+          value: "q-learning"
+  volumes: 
+    - name: secret-volume 
+      secret: 
+        secretName: kbc-file
+
+---
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: qedgeproxy 
+spec: 
+  type: NodePort 
+  selector: 
+    service: qedgeproxy 
+  ports: 
+    - name: proxy 
+      port: 9090 
+      targetPort: proxy 
+      nodePort: 30090 
+  externalTrafficPolicy: Local 
+  internalTrafficPolicy: Local 

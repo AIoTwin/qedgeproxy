@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Set environment variables
+export QEDGEPROXY_SIMULATION="true"
+export QEDGEPROXY_NODE_ID="XX"
+export QEDGEPROXY_NAMESPACE="XX"
+export QEDGEPROXY_PORT=9090
+export QEDGEPROXY_KUBECONFIG_PATH="XX"
+export QEDGEPROXY_MQTT_BROKER_URL="XX:1883"
+export QEDGEPROXY_TYPE="qedgeproxy"

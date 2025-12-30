@@ -1,0 +1,61 @@
+apiVersion: apps/v1 
+kind: DaemonSet 
+metadata: 
+  name: qedgeproxy 
+spec: 
+  selector: 
+    matchLabels: 
+      service: qedgeproxy 
+  template: 
+    metadata: 
+      labels: 
+        service: qedgeproxy 
+    spec: 
+      containers: 
+        - name: qedgeproxy 
+          image: cilicivan96/qedgeproxy:0.2-phd 
+          imagePullPolicy: Always 
+          ports: 
+            - name: proxy 
+              containerPort: 9090 
+          volumeMounts: 
+            - name: secret-volume 
+              mountPath: /etc/secret-volume 
+              readOnly: true 
+          env: 
+            - name: QEDGEPROXY_SIMULATION
+              value: "true"
+            - name: QEDGEPROXY_NODE_ID 
+              value:  "XX"
+            - name: QEDGEPROXY_NAMESPACE 
+              value: "simulator"
+            - name: "QEDGEPROXY_PORT"
+              value: "9090"
+            - name: QEDGEPROXY_KUBECONFIG_PATH
+              value: "/etc/secret-volume/config"
+            - name: QEDGEPROXY_MQTT_BROKER_URL
+              value: "mqtt-broker:1883"
+            - name: QEDGEPROXY_TYPE
+              value: "qedgeproxy"
+      volumes: 
+        - name: secret-volume 
+          secret: 
+            secretName: kbc-file
+             
+--- 
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: qedgeproxy 
+spec: 
+  type: NodePort 
+  selector: 
+    service: qedgeproxy 
+  ports: 
+    - name: proxy 
+      port: 9090 
+      targetPort: proxy 
+      nodePort: 30090 
+  externalTrafficPolicy: Local 
+  internalTrafficPolicy: Local 
